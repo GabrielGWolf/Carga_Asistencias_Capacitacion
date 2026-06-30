@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+output/
+salida/
+perfil_chrome_playwright/
+README.pdf
