@@ -1,5 +1,7 @@
 # CARGA_ASIST
 
+Markdown, documentación, y parte del codigo hecha con IA. 
+
 Aplicación de escritorio en Python para automatizar la carga de inscriptos y asistencia a capacitaciones usando interfaz Tkinter, lectura de Excel con `openpyxl` y automatización del navegador con Playwright reutilizando una sesión local de Google Chrome.[cite:720][cite:619]
 
 ## Objetivo
