@@ -3,7 +3,8 @@ __pycache__/
 *.pyc
 build/
 dist/
+installer_output/
 output/
 salida/
-perfil_chrome_playwright/
-README.pdf
+.git/MERGE_MSG
+perfil_chrome_playwright
