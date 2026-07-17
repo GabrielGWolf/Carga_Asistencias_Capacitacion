@@ -1,3 +1,45 @@
+v01.0.2
+
+
+
+# CARGA_ASIST_CAPACITACION
+
+Aplicación de escritorio en Python para automatizar la carga de inscriptos y asistencia a capacitaciones del Sistema Provincial de Salud (MSP). Utiliza una interfaz gráfica en Tkinter, lectura de planillas Excel con `openpyxl` y automatización web con Playwright reutilizando el navegador Google Chrome del sistema.
+
+## Objetivo
+
+El proyecto permite descentralizar y agilizar las tareas administrativas mediante:
+- **Gestión de Inscriptos**: Validación de archivos Excel (hoja oficial y columna obligatoria `DNI`) y carga masiva en la plataforma web interna (SIARHU) mediante el código de capacitación.
+- **Gestión de Asistencia**: Carga automatizada por encuentros utilizando columnas dinámicas con formato `ENCUENTRO_<ID>` (valores válidos: `p`, `a` o vacío).
+- **Reportes Locales**: Registro de actividad en tiempo real y generación de archivos CSV de control por cada ejecución.
+
+## Estructura del Proyecto
+
+Los archivos fuente principales y recursos que integran el repositorio son:
+- `app.py` (Lógica principal y orquestación de la interfaz)
+- `theme.py` (Paleta de colores institucionales y estilos visuales)
+- `ui_builders.py` (Construcción modular de la interfaz y componentes de pestañas)
+- `ASIST_(COD)-MODELO.xlsx` (Planilla Excel modelo oficial requerida por el sistema)
+- `configuracion_instalador.iss` (Script de automatización para Inno Setup)
+
+---
+
+## Requisitos de Desarrollo y Compilación
+
+Si necesitás modificar el código fuente o regenerar los binarios, debés preparar el entorno virtual local de la siguiente manera:
+
+```powershell
+# 1. Crear y activar el entorno virtual
+py -m venv .venv
+.\.venv\Scripts\activate
+
+# 2. Actualizar pip e instalar dependencias requeridas
+python -m pip install --upgrade pip
+pip install pyinstaller playwright openpyxl
+
+
+v01.0.0
+
 # CARGA_ASIST
 
 Markdown, documentación, y parte del codigo hecha con IA. 

@@ -13,18 +13,16 @@ from theme import (
 
 
 def crear_header(ventana, hoja_oficial):
-    # Quitamos height=110 y pack_propagate(False)
     header = tk.Frame(ventana, bg=COLOR_AZUL)
     header.pack(fill="x")
 
     header_inner = tk.Frame(header, bg=COLOR_AZUL)
-    # Ajustamos el pady para dar el espacio visual elásticamente
     header_inner.pack(fill="both", expand=True, padx=24, pady=12)
 
     titulo = tk.Label(
         header_inner,
         text="Carga de inscriptos y asistencia",
-        font=("Segoe UI", 18, "bold"), # Bajamos un pelín a 18 para pantallas chicas
+        font=("Segoe UI", 18, "bold"),
         bg=COLOR_AZUL,
         fg=COLOR_BLANCO
     )
@@ -61,7 +59,6 @@ def crear_footer(ventana):
     footer_inner = tk.Frame(footer, bg=COLOR_BLANCO)
     footer_inner.pack(fill="both", expand=True, padx=18, pady=6)
 
-    # --- TEXTO CORREGIDO PARA LA DGRHS ---
     label_footer_1 = tk.Label(
         footer_inner,
         text="DGRHS - Sistema Provincial de Salud - MSP",
@@ -111,6 +108,7 @@ def crear_tabs_principales(ventana):
         "tab_otras": tab_otras,
     }
 
+
 def crear_tab_inscriptos(parent, callbacks, variables):
     card_inscriptos = tk.Frame(
         parent,
@@ -122,26 +120,22 @@ def crear_tab_inscriptos(parent, callbacks, variables):
     )
     card_inscriptos.pack(fill="both", expand=True, padx=6, pady=6)
 
-    # --- CONFIGURAMOS GRID PARA COMPORTAMIENTO ELÁSTICO ---
-    card_inscriptos.rowconfigure(0, weight=0) # Controles fijos arriba
-    card_inscriptos.rowconfigure(1, weight=1) # El Log se estira/achica según el monitor
+    card_inscriptos.rowconfigure(0, weight=0)
+    card_inscriptos.rowconfigure(1, weight=1)
     card_inscriptos.columnconfigure(0, weight=1)
 
-    # Frame Superior de controles (Empaquetamos con grid en la fila 0)
     frame_superior = tk.Frame(card_inscriptos, bg=COLOR_CARD)
     frame_superior.grid(row=0, column=0, sticky="ew", padx=18, pady=10)
 
     label_seccion_ins = tk.Label(
         frame_superior,
         text="Gestión de inscriptos",
-        font=("Segoe UI", 12, "bold"), # Un toque más compacto
+        font=("Segoe UI", 12, "bold"),
         bg=COLOR_CARD,
         fg=COLOR_AZUL
     )
     label_seccion_ins.pack(anchor="w", pady=(0, 4))
 
-    # --- ENTRADAS DE DATOS COMPACTAS ---
-    # Colocamos Código y URL final en la misma fila o más juntos
     frame_inputs = tk.Frame(frame_superior, bg=COLOR_CARD)
     frame_inputs.pack(fill="x", pady=2)
     
@@ -157,7 +151,6 @@ def crear_tab_inscriptos(parent, callbacks, variables):
     entry_url_final = tk.Entry(frame_inputs, textvariable=variables["url_final_var"], state="readonly", readonlybackground="#F3F8FB", fg=COLOR_TEXTO_SECUNDARIO, relief="solid", bd=1, font=("Segoe UI", 10))
     entry_url_final.pack(side="left", fill="x", expand=True)
 
-    # --- PRUEBA Y LÍMITE ---
     frame_prueba = tk.Frame(frame_superior, bg=COLOR_CARD)
     frame_prueba.pack(fill="x", pady=4)
 
@@ -172,15 +165,24 @@ def crear_tab_inscriptos(parent, callbacks, variables):
     spin_limite.delete(0, tk.END)
     spin_limite.insert(0, "5")
 
-    # --- BOTONERAS COMBINADAS EN MENOS FILAS ---
     frame_botonera = tk.Frame(frame_superior, bg=COLOR_CARD)
     frame_botonera.pack(fill="x", pady=6)
 
-    ttk.Button(frame_botonera, text="Abrir Chrome", command=callbacks["abrir_sistema_para_login"], style="Primary.TButton").pack(side="left", padx=(0, 6))
-    ttk.Button(frame_botonera, text="Cerrar Chrome", command=callbacks["cerrar_sesion_chrome_desde_boton"], style="Secondary.TButton").pack(side="left", padx=(0, 15))
-    ttk.Button(frame_botonera, text="Buscar Excel", command=callbacks["seleccionar_excel"], style="Secondary.TButton").pack(side="left", padx=(0, 6))
-    ttk.Button(frame_botonera, text="Validar Excel", command=callbacks["validar_y_leer_excel"], style="Secondary.TButton").pack(side="left", padx=(0, 15))
-    ttk.Button(frame_botonera, text="Iniciar Carga", command=callbacks["iniciar_carga_inscriptos"], style="Accent.TButton").pack(side="left")
+    # --- ENLAZAMOS CORRECTAMENTE LAS COMPONENTES A VARIABLES ASIGNADAS ---
+    btn_abrir_sistema = ttk.Button(frame_botonera, text="Abrir Chrome", command=callbacks["abrir_sistema_para_login"], style="Primary.TButton")
+    btn_abrir_sistema.pack(side="left", padx=(0, 6))
+
+    btn_cerrar_sesion = ttk.Button(frame_botonera, text="Cerrar Chrome", command=callbacks["cerrar_sesion_chrome_desde_boton"], style="Secondary.TButton")
+    btn_cerrar_sesion.pack(side="left", padx=(0, 15))
+
+    btn_excel = ttk.Button(frame_botonera, text="Buscar Excel", command=callbacks["seleccionar_excel"], style="Secondary.TButton")
+    btn_excel.pack(side="left", padx=(0, 6))
+
+    btn_validar = ttk.Button(frame_botonera, text="Validar Excel", command=callbacks["validar_y_leer_excel"], style="Secondary.TButton")
+    btn_validar.pack(side="left", padx=(0, 15))
+
+    btn_cargar = ttk.Button(frame_botonera, text="Iniciar Carga", command=callbacks["iniciar_carga_inscriptos"], style="Accent.TButton")
+    btn_cargar.pack(side="left")
 
     label_archivo = tk.Label(
         frame_superior, text="No se seleccionó ningún archivo",
@@ -188,7 +190,6 @@ def crear_tab_inscriptos(parent, callbacks, variables):
     )
     label_archivo.pack(anchor="w", pady=(4, 0))
 
-    # --- REGISTRO DE ACTIVIDAD (Fila 1: Se estira dinámicamente) ---
     frame_texto = tk.Frame(card_inscriptos, bg=COLOR_CARD)
     frame_texto.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 10))
 
@@ -205,17 +206,18 @@ def crear_tab_inscriptos(parent, callbacks, variables):
     cuadro_texto.pack(side="left", fill="both", expand=True)
     scrollbar.config(command=cuadro_texto.yview)
 
+    # --- RETORNAMOS LAS VARIABLES REALES EN LUGAR DE NONE ---
     return {
         "card_inscriptos": card_inscriptos,
         "entry_codigo": entry_codigo,
         "entry_url_final": entry_url_final,
         "check_prueba": check_prueba,
         "spin_limite": spin_limite,
-        "btn_abrir_sistema": None, # Mantené mapeos si los usás en app.py, o mapealos a los nuevos
-        "btn_cerrar_sesion": None,
-        "btn_excel": None,
-        "btn_validar": None,
-        "btn_cargar": None,
+        "btn_abrir_sistema": btn_abrir_sistema,
+        "btn_cerrar_sesion": btn_cerrar_sesion,
+        "btn_excel": btn_excel,
+        "btn_validar": btn_validar,
+        "btn_cargar": btn_cargar,
         "label_archivo": label_archivo,
         "cuadro_texto": cuadro_texto,
         "scrollbar": scrollbar,
