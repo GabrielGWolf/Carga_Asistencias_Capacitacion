@@ -13,17 +13,18 @@ from theme import (
 
 
 def crear_header(ventana, hoja_oficial):
-    header = tk.Frame(ventana, bg=COLOR_AZUL, height=110)
+    # Quitamos height=110 y pack_propagate(False)
+    header = tk.Frame(ventana, bg=COLOR_AZUL)
     header.pack(fill="x")
-    header.pack_propagate(False)
 
     header_inner = tk.Frame(header, bg=COLOR_AZUL)
-    header_inner.pack(fill="both", expand=True, padx=24, pady=18)
+    # Ajustamos el pady para dar el espacio visual elásticamente
+    header_inner.pack(fill="both", expand=True, padx=24, pady=12)
 
     titulo = tk.Label(
         header_inner,
         text="Carga de inscriptos y asistencia",
-        font=("Segoe UI", 20, "bold"),
+        font=("Segoe UI", 18, "bold"), # Bajamos un pelín a 18 para pantallas chicas
         bg=COLOR_AZUL,
         fg=COLOR_BLANCO
     )
@@ -36,7 +37,7 @@ def crear_header(ventana, hoja_oficial):
         bg=COLOR_AZUL,
         fg=COLOR_BLANCO
     )
-    subtitulo.pack(anchor="w", pady=(6, 0))
+    subtitulo.pack(anchor="w", pady=(4, 0))
 
     return {
         "header": header,
@@ -50,22 +51,21 @@ def crear_footer(ventana):
     footer = tk.Frame(
         ventana,
         bg=COLOR_BLANCO,
-        height=60,
         bd=1,
         relief="solid",
         highlightbackground=COLOR_BORDE,
         highlightthickness=1
     )
     footer.pack(fill="x", side="bottom")
-    footer.pack_propagate(False)
 
     footer_inner = tk.Frame(footer, bg=COLOR_BLANCO)
-    footer_inner.pack(fill="both", expand=True, padx=18, pady=8)
+    footer_inner.pack(fill="both", expand=True, padx=18, pady=6)
 
+    # --- TEXTO CORREGIDO PARA LA DGRHS ---
     label_footer_1 = tk.Label(
         footer_inner,
-        text="Ministerio de Educación",
-        font=("Segoe UI", 10, "bold"),
+        text="DGRHS - Sistema Provincial de Salud - MSP",
+        font=("Segoe UI", 9, "bold"),
         bg=COLOR_BLANCO,
         fg=COLOR_AZUL
     )
@@ -73,8 +73,8 @@ def crear_footer(ventana):
 
     label_footer_2 = tk.Label(
         footer_inner,
-        text="Herramienta interna para carga de inscriptos y asistencia",
-        font=("Segoe UI", 9),
+        text="Herramienta interna para automatización de carga en SIARHU",
+        font=("Segoe UI", 8),
         bg=COLOR_BLANCO,
         fg=COLOR_TEXTO_SECUNDARIO
     )
@@ -111,7 +111,6 @@ def crear_tabs_principales(ventana):
         "tab_otras": tab_otras,
     }
 
-
 def crear_tab_inscriptos(parent, callbacks, variables):
     card_inscriptos = tk.Frame(
         parent,
@@ -119,206 +118,91 @@ def crear_tab_inscriptos(parent, callbacks, variables):
         bd=1,
         relief="solid",
         highlightbackground=COLOR_BORDE,
-        highlightcolor=COLOR_BORDE,
         highlightthickness=1
     )
     card_inscriptos.pack(fill="both", expand=True, padx=6, pady=6)
 
+    # --- CONFIGURAMOS GRID PARA COMPORTAMIENTO ELÁSTICO ---
+    card_inscriptos.rowconfigure(0, weight=0) # Controles fijos arriba
+    card_inscriptos.rowconfigure(1, weight=1) # El Log se estira/achica según el monitor
+    card_inscriptos.columnconfigure(0, weight=1)
+
+    # Frame Superior de controles (Empaquetamos con grid en la fila 0)
     frame_superior = tk.Frame(card_inscriptos, bg=COLOR_CARD)
-    frame_superior.pack(fill="x", padx=18, pady=18)
+    frame_superior.grid(row=0, column=0, sticky="ew", padx=18, pady=10)
 
     label_seccion_ins = tk.Label(
         frame_superior,
         text="Gestión de inscriptos",
-        font=("Segoe UI", 14, "bold"),
+        font=("Segoe UI", 12, "bold"), # Un toque más compacto
         bg=COLOR_CARD,
         fg=COLOR_AZUL
     )
-    label_seccion_ins.pack(anchor="w", pady=(0, 12))
+    label_seccion_ins.pack(anchor="w", pady=(0, 4))
 
-    frame_codigo = tk.Frame(frame_superior, bg=COLOR_CARD)
-    frame_codigo.pack(fill="x", pady=6)
+    # --- ENTRADAS DE DATOS COMPACTAS ---
+    # Colocamos Código y URL final en la misma fila o más juntos
+    frame_inputs = tk.Frame(frame_superior, bg=COLOR_CARD)
+    frame_inputs.pack(fill="x", pady=2)
+    
+    label_codigo = tk.Label(frame_inputs, text="Código de capacitación:", font=("Segoe UI", 9, "bold"), bg=COLOR_CARD, fg=COLOR_TEXTO)
+    label_codigo.pack(side="left", padx=(0, 5))
+    
+    entry_codigo = tk.Entry(frame_inputs, textvariable=variables["codigo_var"], width=15, relief="solid", bd=1, font=("Segoe UI", 10))
+    entry_codigo.pack(side="left", padx=(0, 15))
 
-    label_codigo = tk.Label(
-        frame_codigo,
-        text="Código de capacitación",
-        font=("Segoe UI", 10, "bold"),
-        bg=COLOR_CARD,
-        fg=COLOR_TEXTO
-    )
-    label_codigo.pack(anchor="w")
+    label_url = tk.Label(frame_inputs, text="URL:", font=("Segoe UI", 9, "bold"), bg=COLOR_CARD, fg=COLOR_TEXTO)
+    label_url.pack(side="left", padx=(0, 5))
+    
+    entry_url_final = tk.Entry(frame_inputs, textvariable=variables["url_final_var"], state="readonly", readonlybackground="#F3F8FB", fg=COLOR_TEXTO_SECUNDARIO, relief="solid", bd=1, font=("Segoe UI", 10))
+    entry_url_final.pack(side="left", fill="x", expand=True)
 
-    entry_codigo = tk.Entry(
-        frame_codigo,
-        textvariable=variables["codigo_var"],
-        width=40,
-        relief="solid",
-        bd=1,
-        font=("Segoe UI", 10)
-    )
-    entry_codigo.pack(fill="x", pady=6, ipady=6)
-
-    frame_url = tk.Frame(frame_superior, bg=COLOR_CARD)
-    frame_url.pack(fill="x", pady=6)
-
-    label_url = tk.Label(
-        frame_url,
-        text="URL final generada",
-        font=("Segoe UI", 10, "bold"),
-        bg=COLOR_CARD,
-        fg=COLOR_TEXTO
-    )
-    label_url.pack(anchor="w")
-
-    entry_url_final = tk.Entry(
-        frame_url,
-        textvariable=variables["url_final_var"],
-        width=120,
-        state="readonly",
-        readonlybackground="#F3F8FB",
-        fg=COLOR_TEXTO_SECUNDARIO,
-        relief="solid",
-        bd=1,
-        font=("Segoe UI", 10)
-    )
-    entry_url_final.pack(fill="x", pady=6, ipady=6)
-
+    # --- PRUEBA Y LÍMITE ---
     frame_prueba = tk.Frame(frame_superior, bg=COLOR_CARD)
-    frame_prueba.pack(fill="x", pady=10)
+    frame_prueba.pack(fill="x", pady=4)
 
-    check_prueba = tk.Checkbutton(
-        frame_prueba,
-        text="Modo prueba",
-        variable=variables["modo_prueba_var"],
-        bg=COLOR_CARD,
-        fg=COLOR_TEXTO,
-        activebackground=COLOR_CARD,
-        activeforeground=COLOR_TEXTO,
-        selectcolor=COLOR_BLANCO,
-        font=("Segoe UI", 10)
-    )
-    check_prueba.pack(side="left", padx=(0, 12))
+    check_prueba = tk.Checkbutton(frame_prueba, text="Modo prueba", variable=variables["modo_prueba_var"], bg=COLOR_CARD, fg=COLOR_TEXTO, font=("Segoe UI", 10), activebackground=COLOR_CARD)
+    check_prueba.pack(side="left", padx=(0, 10))
 
-    label_limite = tk.Label(
-        frame_prueba,
-        text="Cantidad máxima a procesar",
-        font=("Segoe UI", 10),
-        bg=COLOR_CARD,
-        fg=COLOR_TEXTO
-    )
-    label_limite.pack(side="left", padx=5)
+    label_limite = tk.Label(frame_prueba, text="Cant. máx:", font=("Segoe UI", 10), bg=COLOR_CARD, fg=COLOR_TEXTO)
+    label_limite.pack(side="left")
 
-    spin_limite = tk.Spinbox(
-        frame_prueba,
-        from_=1,
-        to=9999,
-        width=8,
-        font=("Segoe UI", 10),
-        relief="solid",
-        bd=1
-    )
-    spin_limite.pack(side="left", padx=8, ipady=4)
+    spin_limite = tk.Spinbox(frame_prueba, from_=1, to=9999, width=5, font=("Segoe UI", 10), relief="solid", bd=1)
+    spin_limite.pack(side="left", padx=5)
     spin_limite.delete(0, tk.END)
     spin_limite.insert(0, "5")
 
-    frame_botonera_superior = tk.Frame(frame_superior, bg=COLOR_CARD)
-    frame_botonera_superior.pack(fill="x", pady=14)
+    # --- BOTONERAS COMBINADAS EN MENOS FILAS ---
+    frame_botonera = tk.Frame(frame_superior, bg=COLOR_CARD)
+    frame_botonera.pack(fill="x", pady=6)
 
-    btn_abrir_sistema = ttk.Button(
-        frame_botonera_superior,
-        text="Abrir sistema / iniciar sesión",
-        command=callbacks["abrir_sistema_para_login"],
-        style="Primary.TButton"
-    )
-    btn_abrir_sistema.pack(side="left", padx=(0, 10))
-
-    btn_cerrar_sesion = ttk.Button(
-        frame_botonera_superior,
-        text="Cerrar sesión Chrome",
-        command=callbacks["cerrar_sesion_chrome_desde_boton"],
-        style="Secondary.TButton"
-    )
-    btn_cerrar_sesion.pack(side="left")
-
-    frame_acciones_excel = tk.Frame(frame_superior, bg=COLOR_CARD)
-    frame_acciones_excel.pack(fill="x", pady=(8, 6))
-
-    btn_excel = ttk.Button(
-        frame_acciones_excel,
-        text="Seleccionar archivo Excel",
-        command=callbacks["seleccionar_excel"],
-        style="Secondary.TButton"
-    )
-    btn_excel.pack(side="left", padx=(0, 10))
-
-    btn_validar = ttk.Button(
-        frame_acciones_excel,
-        text="Validar modelo y leer registros",
-        command=callbacks["validar_y_leer_excel"],
-        style="Secondary.TButton"
-    )
-    btn_validar.pack(side="left")
+    ttk.Button(frame_botonera, text="Abrir Chrome", command=callbacks["abrir_sistema_para_login"], style="Primary.TButton").pack(side="left", padx=(0, 6))
+    ttk.Button(frame_botonera, text="Cerrar Chrome", command=callbacks["cerrar_sesion_chrome_desde_boton"], style="Secondary.TButton").pack(side="left", padx=(0, 15))
+    ttk.Button(frame_botonera, text="Buscar Excel", command=callbacks["seleccionar_excel"], style="Secondary.TButton").pack(side="left", padx=(0, 6))
+    ttk.Button(frame_botonera, text="Validar Excel", command=callbacks["validar_y_leer_excel"], style="Secondary.TButton").pack(side="left", padx=(0, 15))
+    ttk.Button(frame_botonera, text="Iniciar Carga", command=callbacks["iniciar_carga_inscriptos"], style="Accent.TButton").pack(side="left")
 
     label_archivo = tk.Label(
-        frame_superior,
-        text="No se seleccionó ningún archivo",
-        wraplength=980,
-        justify="left",
-        bg=COLOR_CARD,
-        fg=COLOR_TEXTO_SECUNDARIO,
-        font=("Segoe UI", 10)
+        frame_superior, text="No se seleccionó ningún archivo",
+        wraplength=800, justify="left", bg=COLOR_CARD, fg=COLOR_TEXTO_SECUNDARIO, font=("Segoe UI", 9)
     )
-    label_archivo.pack(anchor="w", pady=(6, 12))
+    label_archivo.pack(anchor="w", pady=(4, 0))
 
-    frame_botones_carga = tk.Frame(frame_superior, bg=COLOR_CARD)
-    frame_botones_carga.pack(fill="x", pady=(0, 6))
-
-    btn_cargar = ttk.Button(
-        frame_botones_carga,
-        text="Iniciar carga de inscriptos",
-        command=callbacks["iniciar_carga_inscriptos"],
-        style="Accent.TButton"
-    )
-    btn_cargar.pack(side="left")
-
+    # --- REGISTRO DE ACTIVIDAD (Fila 1: Se estira dinámicamente) ---
     frame_texto = tk.Frame(card_inscriptos, bg=COLOR_CARD)
-    frame_texto.pack(fill="both", expand=True, padx=18, pady=(0, 18))
+    frame_texto.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 10))
 
-    label_log = tk.Label(
-        frame_texto,
-        text="Registro de actividad",
-        font=("Segoe UI", 11, "bold"),
-        bg=COLOR_CARD,
-        fg=COLOR_AZUL
-    )
-    label_log.pack(anchor="w", pady=(0, 8))
+    label_log = tk.Label(frame_texto, text="Registro de actividad", font=("Segoe UI", 10, "bold"), bg=COLOR_CARD, fg=COLOR_AZUL)
+    label_log.pack(anchor="w", pady=(0, 4))
 
-    contenedor_log = tk.Frame(
-        frame_texto,
-        bg=COLOR_BLANCO,
-        bd=1,
-        relief="solid",
-        highlightbackground=COLOR_BORDE,
-        highlightthickness=1
-    )
+    contenedor_log = tk.Frame(frame_texto, bg=COLOR_BLANCO, bd=1, relief="solid", highlightbackground=COLOR_BORDE, highlightthickness=1)
     contenedor_log.pack(fill="both", expand=True)
 
     scrollbar = tk.Scrollbar(contenedor_log)
     scrollbar.pack(side="right", fill="y")
 
-    cuadro_texto = tk.Text(
-        contenedor_log,
-        wrap="word",
-        yscrollcommand=scrollbar.set,
-        bg=COLOR_BLANCO,
-        fg=COLOR_TEXTO,
-        relief="flat",
-        font=("Consolas", 10),
-        padx=12,
-        pady=12
-    )
+    cuadro_texto = tk.Text(contenedor_log, wrap="word", yscrollcommand=scrollbar.set, bg=COLOR_BLANCO, fg=COLOR_TEXTO, relief="flat", font=("Consolas", 9), padx=10, pady=10)
     cuadro_texto.pack(side="left", fill="both", expand=True)
-
     scrollbar.config(command=cuadro_texto.yview)
 
     return {
@@ -327,11 +211,11 @@ def crear_tab_inscriptos(parent, callbacks, variables):
         "entry_url_final": entry_url_final,
         "check_prueba": check_prueba,
         "spin_limite": spin_limite,
-        "btn_abrir_sistema": btn_abrir_sistema,
-        "btn_cerrar_sesion": btn_cerrar_sesion,
-        "btn_excel": btn_excel,
-        "btn_validar": btn_validar,
-        "btn_cargar": btn_cargar,
+        "btn_abrir_sistema": None, # Mantené mapeos si los usás en app.py, o mapealos a los nuevos
+        "btn_cerrar_sesion": None,
+        "btn_excel": None,
+        "btn_validar": None,
+        "btn_cargar": None,
         "label_archivo": label_archivo,
         "cuadro_texto": cuadro_texto,
         "scrollbar": scrollbar,
